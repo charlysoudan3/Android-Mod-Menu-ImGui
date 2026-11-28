@@ -1,4 +1,5 @@
 package androidx.viewbinding.systemui;
+
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
@@ -6,11 +7,13 @@ import android.opengl.GLSurfaceView;
 import android.opengl.GLSurfaceView.Renderer;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
-import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
+
 import com.unity3d.player.UnityPlayer;
+
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
+
 public class SystemOverlaySurface extends GLSurfaceView implements Renderer {
     public static UnityPlayer gameSurface;
     public static SystemOverlaySurface instance;
@@ -31,7 +34,7 @@ public class SystemOverlaySurface extends GLSurfaceView implements Renderer {
     public native void onSurfaceChanged(GL10 gl10, int i, int i2);
 
     @Override
-    public native void onSurfaceCreated(GL10 gl10, EGLConfig eGLConfig);
+    public native void onSurfaceCreated(GL10 gl10, EGLConfig eglConfig);
 
     public SystemOverlaySurface(Context context) {
         super(context);
@@ -40,34 +43,46 @@ public class SystemOverlaySurface extends GLSurfaceView implements Renderer {
         setEGLContextClientVersion(3);
         setRenderer(this);
     }
-    public static void ShowKeyboard() {
 
-        ((InputMethodManager) instance.actInit.getSystemService("input_method")).toggleSoftInputFromWindow(instance.getApplicationWindowToken(), 2, 0);
+    public static void ShowKeyboard() {
+        InputMethodManager keyboard = (InputMethodManager)
+                instance.actInit.getSystemService(Context.INPUT_METHOD_SERVICE);
+
+        keyboard.toggleSoftInputFromWindow(
+                instance.getApplicationWindowToken(),
+                InputMethodManager.SHOW_FORCED,
+                0
+        );
     }
 
+    @Override
     public native boolean dispatchKeyEvent(KeyEvent e);
+
     @SuppressLint("ClickableViewAccessibility")
     @Override
     public native boolean onTouchEvent(MotionEvent e);
-    public static byte getSym(int arg1, int arg2){
+
+    public static byte getSym(int arg1, int arg2) {
         return (byte) (arg1 >> arg2);
     }
 
     static {
         System.loadLibrary((new Object() {
+            @Override
             public String toString() {
-                byte[] buf = new byte[]{
-                        getSym(-990911804,20),
-                        getSym(-746630219,19),
-                        getSym(2020628097,24),
-                        getSym(-1859586740,4),
-                        getSym(911343661,20),
-                        getSym(-1652668900,4),
-                        getSym(-1690900614,15)
+                byte[] buf = new byte[] {
+                        getSym(-990911804, 20),
+                        getSym(-746630219, 19),
+                        getSym(2020628097, 24),
+                        getSym(-1859586740, 4),
+                        getSym(911343661, 20),
+                        getSym(-1652668900, 4),
+                        getSym(-1690900614, 15)
                 };
                 return new String(buf);
             }
-        }.toString()));
+        }).toString());
     }
+
     public static native void Start(Activity context, UnityPlayer player);
 }
