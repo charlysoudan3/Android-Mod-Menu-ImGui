@@ -1503,7 +1503,7 @@ jint hook_RegisterNatives(JNIEnv* env, jclass destinationClass, JNINativeMethod*
         }
     }
     LOGI("registern4");
-    SearchActivtiy(env);
+    SearchActivity(env);
     LOGI("registern5");
     return old_RegisterNatives(env, destinationClass, methods, count);
 }
