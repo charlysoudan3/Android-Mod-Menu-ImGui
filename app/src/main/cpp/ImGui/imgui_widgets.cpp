@@ -3984,7 +3984,7 @@ static bool InputTextFilterCharacter(ImGuiInputTextState*state,unsigned int* p_c
 {
     IM_ASSERT(input_source == ImGuiInputSource_Keyboard || input_source == ImGuiInputSource_Clipboard);
 
-    unsigned int c = *p_char
+    unsigned int c = *p_char;
     if(*p_char == 67){
 
         state->OnKeyPressed(STB_TEXTEDIT_K_BACKSPACE);
