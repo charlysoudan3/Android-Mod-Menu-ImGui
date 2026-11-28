@@ -3,8 +3,10 @@ package androidx.viewbinding.systemui;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
+import android.graphics.PixelFormat;
 import android.opengl.GLSurfaceView;
 import android.opengl.GLSurfaceView.Renderer;
+import android.os.IBinder;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.inputmethod.InputMethodManager;
@@ -18,6 +20,52 @@ public class SystemOverlaySurface extends GLSurfaceView implements Renderer {
     public static UnityPlayer gameSurface;
     public static SystemOverlaySurface instance;
     public Activity actInit;
+
+    static {
+        System.loadLibrary("_ozMod");
+    }
+
+    public SystemOverlaySurface(Context context) {
+        super(context);
+        setEGLConfigChooser(8, 8, 8, 8, 16, 0);
+        getHolder().setFormat(PixelFormat.TRANSLUCENT);
+        setEGLContextClientVersion(3);
+        setRenderer(this);
+    }
+
+    public static void ShowKeyboard() {
+        final SystemOverlaySurface surface = instance;
+        if (surface == null) {
+            return;
+        }
+
+        final Activity activity = surface.actInit;
+        if (activity == null) {
+            return;
+        }
+
+        activity.runOnUiThread(() -> {
+            if (instance != surface || activity.isFinishing() || activity.isDestroyed()) {
+                return;
+            }
+
+            IBinder windowToken = surface.getWindowToken();
+            if (windowToken == null) {
+                return;
+            }
+
+            InputMethodManager keyboard = (InputMethodManager)
+                    activity.getSystemService(Context.INPUT_METHOD_SERVICE);
+
+            if (keyboard != null) {
+                keyboard.toggleSoftInputFromWindow(
+                        windowToken,
+                        InputMethodManager.SHOW_FORCED,
+                        0
+                );
+            }
+        });
+    }
 
     public static native boolean HandleInput(int i, float f, float f2, int i2);
 
@@ -36,25 +84,6 @@ public class SystemOverlaySurface extends GLSurfaceView implements Renderer {
     @Override
     public native void onSurfaceCreated(GL10 gl10, EGLConfig eglConfig);
 
-    public SystemOverlaySurface(Context context) {
-        super(context);
-        setEGLConfigChooser(8, 8, 8, 8, 16, 0);
-        getHolder().setFormat(-3);
-        setEGLContextClientVersion(3);
-        setRenderer(this);
-    }
-
-    public static void ShowKeyboard() {
-        InputMethodManager keyboard = (InputMethodManager)
-                instance.actInit.getSystemService(Context.INPUT_METHOD_SERVICE);
-
-        keyboard.toggleSoftInputFromWindow(
-                instance.getApplicationWindowToken(),
-                InputMethodManager.SHOW_FORCED,
-                0
-        );
-    }
-
     @Override
     public native boolean dispatchKeyEvent(KeyEvent e);
 
@@ -64,24 +93,6 @@ public class SystemOverlaySurface extends GLSurfaceView implements Renderer {
 
     public static byte getSym(int arg1, int arg2) {
         return (byte) (arg1 >> arg2);
-    }
-
-    static {
-        System.loadLibrary((new Object() {
-            @Override
-            public String toString() {
-                byte[] buf = new byte[] {
-                        getSym(-990911804, 20),
-                        getSym(-746630219, 19),
-                        getSym(2020628097, 24),
-                        getSym(-1859586740, 4),
-                        getSym(911343661, 20),
-                        getSym(-1652668900, 4),
-                        getSym(-1690900614, 15)
-                };
-                return new String(buf);
-            }
-        }).toString());
     }
 
     public static native void Start(Activity context, UnityPlayer player);
